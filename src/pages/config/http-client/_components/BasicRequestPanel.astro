@@ -28,6 +28,7 @@ interface Props {
 
 const DATE_FIELD_KEY = 'fecha_vencimiento'
 const CHECKBOX_FIELD_KEY = 'mostrar_una_sola_vez'
+const PASSWORD_FIELD_KEY = 'clave_pdf'
 
 const { variableEntries, urlVersioned, urlLatest, buildNumberLastVersion } = Astro.props
 
@@ -112,6 +113,36 @@ function isCheckedValue(value: string): boolean {
                 )
               }
 
+              if (field.key === PASSWORD_FIELD_KEY) {
+                return (
+                  <div class="rounded-main border border-border bg-muted/30 p-3" data-password-field-wrapper={field.key}>
+                    <Checkbox
+                      id={`basic-enable-${field.key}`}
+                      name={`enable_${field.key}`}
+                      label="Proteger PDF con contraseña"
+                      checked={false}
+                      data-password-toggle={field.key}
+                    />
+                    <div class="mt-2 hidden space-y-1.5" data-password-container={field.key}>
+                      <Input
+                        id={`basic-${field.key}`}
+                        name={field.key}
+                        label="Contraseña del PDF"
+                        type="password"
+                        value=""
+                        placeholder="Escribe la contraseña de apertura"
+                        autocomplete="new-password"
+                        disabled
+                        data-form-field={field.key}
+                        data-original-type="string"
+                        data-password-input={field.key}
+                      />
+                      <p class="text-xs text-subheading">El visor del navegador o Adobe solicitará esta contraseña al abrir el documento.</p>
+                    </div>
+                  </div>
+                )
+              }
+
               return (
                 <Input
                   id={`basic-${field.key}`}
@@ -142,6 +173,27 @@ function isCheckedValue(value: string): boolean {
     const form = root.querySelector('[data-basic-body-form]') as HTMLFormElement | null
     form?.addEventListener('submit', (event) => {
       event.preventDefault()
+    })
+
+    root.querySelectorAll<HTMLInputElement>('[data-password-toggle]').forEach((toggle) => {
+      const key = toggle.dataset.passwordToggle
+      if (!key) return
+      const container = root.querySelector<HTMLElement>(`[data-password-container="${CSS.escape(key)}"]`)
+      const input = root.querySelector<HTMLInputElement>(`[data-password-input="${CSS.escape(key)}"]`)
+      if (!container || !input) return
+
+      const syncState = () => {
+        const enabled = toggle.checked
+        container.classList.toggle('hidden', !enabled)
+        input.disabled = !enabled
+        if (!enabled) {
+          input.value = ''
+        } else {
+          input.focus()
+        }
+      }
+
+      toggle.addEventListener('change', syncState)
     })
   }
 

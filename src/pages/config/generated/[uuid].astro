@@ -65,7 +65,10 @@ const { data: dataVars, error: varsError } = await Astro.callAction(actions.docu
   build_number: build_number,
 })
 
-const selectedVariables = Object.keys(dataVars?.data.variables || {}).map((key) => ({ value: key, label: key }))
+const HIDDEN_FILTER_VARIABLES = new Set(['clave_pdf', 'password_pdf', 'pdf_password'])
+const selectedVariables = Object.keys(dataVars?.data?.variables || {})
+  .filter((key) => !HIDDEN_FILTER_VARIABLES.has(key))
+  .map((key) => ({ value: key, label: key }))
 
 const searchFieldQuery = searchFieldParam ? `&searchField=${encodeURIComponent(searchFieldParam)}` : ''
 const searchValueQuery = searchValueParam ? `&searchValue=${encodeURIComponent(searchValueParam)}` : ''
@@ -241,6 +244,12 @@ const canAnnulDocument = (status: string) => {
                   <div>
                     Creado: <span class="font-bold text-heading">{formatExtendedDate(document.created_at)}</span>
                   </div>
+                  {document.has_pdf_password && (
+                    <span class="inline-flex items-center gap-1 rounded-main border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                      <Icon name="Lock" size={11} />
+                      Protegido con clave
+                    </span>
+                  )}
                   {document.encrypt && (
                     <a
                       href={`${pdfBaseUrl}/documents/viewPDF/${document.encrypt}`}

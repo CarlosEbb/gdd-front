@@ -51,6 +51,9 @@ const stats = [
     const successFileName = document.getElementById('success-file-name')
     const successFileSize = document.getElementById('success-file-size')
     const btnChangeFile = document.getElementById('btn-change-file')
+    const bulkEnablePassword = document.getElementById('bulk-enable-password') as HTMLInputElement | null
+    const bulkPasswordContainer = document.getElementById('bulk-password-container')
+    const bulkDefaultPassword = document.getElementById('bulk-default-password') as HTMLInputElement | null
 
     const progressIdle = document.getElementById('progress-idle')
     const progressContainer = document.getElementById('progress-container')
@@ -182,6 +185,19 @@ const stats = [
       fileInput.click()
     })
 
+    bulkEnablePassword?.addEventListener('change', () => {
+      const enabled = bulkEnablePassword.checked
+      bulkPasswordContainer?.classList.toggle('hidden', !enabled)
+      if (bulkDefaultPassword) {
+        bulkDefaultPassword.disabled = !enabled
+        if (!enabled) {
+          bulkDefaultPassword.value = ''
+        } else {
+          bulkDefaultPassword.focus()
+        }
+      }
+    })
+
     if (dropZone) {
       const preventDefaults = (e: Event) => {
         e.preventDefault()
@@ -235,12 +251,23 @@ const stats = [
       }
       if (!isValidFile(file)) return
 
+      const useGeneralPassword = Boolean(bulkEnablePassword?.checked)
+      const generalPassword = bulkDefaultPassword?.value ?? ''
+      if (useGeneralPassword && generalPassword.trim() === '') {
+        toast.error('Ingresa la contraseña general o desactiva la opción de contraseña.')
+        bulkDefaultPassword?.focus()
+        return
+      }
+
       setButtonLoading(btnUpload, true, { loadingText: 'Subiendo...' })
 
       try {
         const formData = new FormData()
         formData.append('uuid_template', currentTemplateUuid)
         formData.append('file', file)
+        if (useGeneralPassword && generalPassword.trim() !== '') {
+          formData.append('default_password', generalPassword)
+        }
 
         const { data, error } = await actions.documents.uploadBulkDocument(formData)
         if (error) throw error
@@ -392,6 +419,12 @@ const stats = [
       setButtonLoading(btnUpload, false)
       btnUpload.disabled = true
       handleFile(undefined)
+      if (bulkEnablePassword) bulkEnablePassword.checked = false
+      bulkPasswordContainer?.classList.add('hidden')
+      if (bulkDefaultPassword) {
+        bulkDefaultPassword.value = ''
+        bulkDefaultPassword.disabled = true
+      }
 
       document.getElementById('processing-banner')?.classList.add('hidden')
       btnDownloadReport?.classList.remove('hidden')

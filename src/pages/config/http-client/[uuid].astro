@@ -254,6 +254,19 @@ const variableEntries = Object.entries(request ?? {}).map(([key, value]) => {
       const key = field.dataset.formField || field.name
       const originalType = field.dataset.originalType || 'string'
 
+      if (field instanceof HTMLInputElement && field.dataset.passwordInput) {
+        const toggle = scope.querySelector<HTMLInputElement>(`[data-password-toggle="${CSS.escape(key)}"]`)
+        if (!toggle?.checked) {
+          payload[key] = null
+          return
+        }
+        if (field.value.trim() === '') {
+          throw new Error('Ingresa una contraseña para proteger el PDF o desactiva la opción.')
+        }
+        payload[key] = field.value
+        return
+      }
+
       if (field instanceof HTMLInputElement && field.type === 'checkbox') {
         payload[key] = field.checked
         return

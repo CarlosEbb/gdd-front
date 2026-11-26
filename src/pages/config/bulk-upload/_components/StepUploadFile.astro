@@ -2,6 +2,8 @@
 import AccordionStep from '@/components/ui/AccordionStep.astro'
 import Button from '@/components/ui/Button.astro'
 import Icon from '@/components/ui/Icon.astro'
+import Checkbox from '@/components/form/Checkbox.astro'
+import Input from '@/components/form/Input.astro'
 ---
 
 <AccordionStep step={2} title="Subir Archivo y Procesar" description="Sube el archivo Excel lleno con tus registros. El sistema procesará las filas y generará los nuevos documentos.">
@@ -37,6 +39,29 @@ import Icon from '@/components/ui/Icon.astro'
           <span class="shrink-0 text-xs text-subheading" id="success-file-size">0 KB</span>
         </div>
         <button type="button" id="btn-change-file" class="mt-2 text-xs font-medium text-primary hover:underline"> Seleccionar otro archivo </button>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-main border border-border bg-muted/30 p-4">
+      <Checkbox
+        id="bulk-enable-password"
+        name="bulk_enable_password"
+        label="Proteger PDFs con contraseña general (opcional)"
+        checked={false}
+      />
+      <div id="bulk-password-container" class="mt-3 hidden space-y-1.5">
+        <Input
+          id="bulk-default-password"
+          name="default_password"
+          label="Contraseña general para el lote"
+          type="password"
+          placeholder="Escribe la contraseña de apertura para el lote"
+          autocomplete="new-password"
+          disabled
+        />
+        <p class="text-xs text-subheading">
+          Aplica a las filas del Excel que no especifiquen contraseña propia. Si una fila incluye valor en la columna <strong>Clave_PDF</strong>, prevalecerá su contraseña individual.
+        </p>
       </div>
     </div>
 

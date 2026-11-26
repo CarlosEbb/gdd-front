@@ -275,6 +275,7 @@ export const documents = {
             updated_at: doc.updated_at,
             encrypt: doc.encrypt,
             payload: doc.json,
+            has_pdf_password: Boolean(doc.has_pdf_password),
           })),
         }
         return mapper
@@ -429,14 +430,18 @@ export const documents = {
     input: z.object({
       uuid_template: z.string(),
       file: z.instanceof(File),
+      default_password: z.string().optional(),
     }),
-    handler: async ({ uuid_template, file }, request) => {
+    handler: async ({ uuid_template, file, default_password }, request) => {
       await requirePermission(request, ['documents.create'])
       const token = await requireAuth(request)
       const url = `/documents/bulk/upload/${uuid_template}`
 
       const formData = new FormData()
       formData.append('file', file)
+      if (default_password && default_password.trim() !== '') {
+        formData.append('default_password', default_password)
+      }
 
       try {
         const response = await http.post<BulkUploadResponse>(url, token, request, formData, false, true)

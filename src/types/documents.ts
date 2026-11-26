@@ -127,6 +127,7 @@ export interface DocumentGenerated {
   error_details: null | string
   created_at: string
   updated_at: string
+  has_pdf_password?: boolean
 }
 
 export interface ResponseDocumentGenerated {
