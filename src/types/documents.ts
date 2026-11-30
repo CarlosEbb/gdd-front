@@ -14,9 +14,16 @@ export interface Document {
   workspace: Workspace
 }
 
+export interface DocumentClient {
+  uuid: string
+  name: string
+  id?: number
+}
+
 export interface Workspace {
   name: string
   icon: string
+  client?: DocumentClient
 }
 
 export interface Owner {

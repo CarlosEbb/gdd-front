@@ -48,9 +48,14 @@ const workspacesOptions = [{ value: '', label: 'Mostrar todos' }, ...(workspaces
           <div class="hidden md:block">
             <Select name="workspace" options={workspacesOptions} placeholder="Filtrar por espacio de trabajo" />
           </div>
+          <PermissionGuard permission="admin.full">
+            <div class="hidden md:block">
+              <Select name="client" options={[]} placeholder="Filtrar por cliente" />
+            </div>
+          </PermissionGuard>
 
           <div class="hidden items-center gap-2 lg:flex">
-            <Button id="sort-button" variant="secondary" size="lg" aria-label="Ordenar" data-order="desc" icon="ArrowUpDown"> Ordenar </Button>
+            <Button id="sort-button" variant="secondary" size="lg" aria-label="Ordenar" data-order="desc" icon="ArrowUpDown" />
             <span id="reset-filters" class="hidden">
               <Button variant="secondary" size="lg" iconOnly aria-label="Restablecer filtros" icon="RefreshCw" />
             </span>
@@ -64,6 +69,10 @@ const workspacesOptions = [{ value: '', label: 'Mostrar todos' }, ...(workspaces
   </Container>
 </MainLayout>
 <script>
+  import { actions } from 'astro:actions'
+  import { toast } from '@/scripts/toast'
+  import { callAction } from '@/scripts/utils'
+
   const ITEM_SELECTOR = '.document-card, .document-list-item'
   const SECONDARY_HIDDEN_FLAG = 'filterSecondaryHidden'
 
@@ -74,6 +83,7 @@ const workspacesOptions = [{ value: '', label: 'Mostrar todos' }, ...(workspaces
     const titleInput = section.querySelector<HTMLInputElement>('input[name="filter-title"]')
     const dateInput = section.querySelector<HTMLInputElement>('input[name="filter-date"]')
     const workspaceSelect = section.querySelector<HTMLSelectElement>('select[name="workspace"]')
+    const clientSelect = section.querySelector<HTMLSelectElement>('select[name="client"]')
     const resetButton = section.querySelector<HTMLElement>('#reset-filters')
     const sortButton = section.querySelector<HTMLButtonElement>('#sort-button')
     const noResultsMessage = section.querySelector<HTMLElement>('#no-results-message')
@@ -81,26 +91,33 @@ const workspacesOptions = [{ value: '', label: 'Mostrar todos' }, ...(workspaces
 
     const getItems = () => Array.from(document.querySelectorAll<HTMLElement>(ITEM_SELECTOR))
 
+    let clientsLoaded = false
+    let clientsLoading = false
+
     const hasAnyFilter = () => {
       const title = titleInput?.value.trim() || ''
       const date = dateInput?.value || ''
       const workspace = workspaceSelect?.value || ''
-      return Boolean(title || date || workspace)
+      const client = clientSelect?.value || ''
+      return Boolean(title || date || workspace || client)
     }
 
     const applySecondaryFilter = () => {
       const dateValue = dateInput?.value || ''
       const workspaceValue = workspaceSelect?.value || ''
+      const clientValue = clientSelect?.value || ''
 
       getItems().forEach((item) => {
         const itemDateRaw = item.dataset.createdAt || ''
         const itemDate = itemDateRaw ? itemDateRaw.split('T')[0] : ''
         const itemWorkspace = item.dataset.workspaceId || ''
+        const itemClient = item.dataset.clientId || ''
 
         const matchesDate = !dateValue || itemDate === dateValue
         const matchesWorkspace = !workspaceValue || itemWorkspace === workspaceValue
+        const matchesClient = !clientValue || itemClient === clientValue
 
-        if (matchesDate && matchesWorkspace) {
+        if (matchesDate && matchesWorkspace && matchesClient) {
           item.style.display = ''
           delete item.dataset[SECONDARY_HIDDEN_FLAG]
         } else {
@@ -130,6 +147,56 @@ const workspacesOptions = [{ value: '', label: 'Mostrar todos' }, ...(workspaces
 
     dateInput?.addEventListener('change', runAll)
     workspaceSelect?.addEventListener('change', runAll)
+    clientSelect?.addEventListener('change', runAll)
+
+    async function loadClients() {
+      const select = clientSelect
+      if (!select || clientsLoaded || clientsLoading) return
+
+      clientsLoading = true
+
+      if (select.options[0]) {
+        select.options[0].text = 'Cargando clientes...'
+      }
+
+      try {
+        const { data, error } = await callAction(actions.clients.list())
+
+        if (error) {
+          throw new Error(error.message)
+        }
+
+        const clientsList = data?.data || []
+
+        while (select.options.length > 1) {
+          select.remove(1)
+        }
+
+        if (select.options[0]) {
+          select.options[0].text = 'Todos los clientes'
+          select.options[0].disabled = false
+        }
+
+        clientsList.forEach((client: { uuid: string; name: string }) => {
+          const option = document.createElement('option')
+          option.value = client.uuid
+          option.text = client.name
+          select.appendChild(option)
+        })
+
+        clientsLoaded = true
+      } catch (err: unknown) {
+        console.error('Error al cargar clientes:', err)
+        if (select.options[0]) {
+          select.options[0].text = 'Error al cargar clientes'
+        }
+        toast.error('Error al cargar la lista de clientes.')
+        clientsLoading = false
+      }
+    }
+
+    clientSelect?.addEventListener('mousedown', loadClients)
+    clientSelect?.addEventListener('focus', loadClients)
     // SearchFilter se encarga del título via atributo `hidden`; solo actualizamos el estado.
     titleInput?.addEventListener('input', () => {
       // Diferimos para que el debounce interno de SearchFilter aplique primero.
@@ -143,6 +210,7 @@ const workspacesOptions = [{ value: '', label: 'Mostrar todos' }, ...(workspaces
       }
       if (dateInput) dateInput.value = ''
       if (workspaceSelect) workspaceSelect.value = ''
+      if (clientSelect) clientSelect.value = ''
       runAll()
       // Forzamos una reevaluación tras el debounce del SearchFilter.
       window.setTimeout(updateUiState, 260)

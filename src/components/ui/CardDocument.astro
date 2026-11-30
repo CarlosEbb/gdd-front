@@ -87,6 +87,7 @@ const url = editorUrl.pathname + editorUrl.search
   data-title={title}
   data-created-at={updatedAt}
   data-workspace-id={uuidWorkspace}
+  data-client-id={workspace?.client?.uuid || ''}
   data-uuid={uuid}
   data-name-version={nameVersion}
   data-build-number={buildNumber}
