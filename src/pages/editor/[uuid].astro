@@ -6,6 +6,7 @@ import CreateDocumentModal from '@/components/modal/CreateDocumentModal.astro'
 import DeleteDocumentModal from './_components/modals/DeleteDocumentModal.astro'
 import UnsavedChangesModal from './_components/modals/UnsavedChangesModal.astro'
 import DocumentSettingsModal from './_components/modals/DocumentSettingsModal.astro'
+import DocumentInfoModal from './_components/modals/DocumentInfoModal.astro'
 import HeaderFooterModal from './_components/modals/HeaderFooterModal.astro'
 import SchemaIOModal from './_components/modals/SchemaIOModal.astro'
 import EditorNavbar from './_components/EditorNavbar.astro'
@@ -28,7 +29,14 @@ const SHOW_PAGE_FOR_VIEW = false
 <EditorLayout class="px-0 pt-14" title="Editor de documentos">
   <Sidebar variant="drawer" initialVisible={false} showToggleButton={false} />
 
-  <EditorNavbar uuid={uuid} buildNumber={buildNumber} uuidWorkspace={uuidWorkspace} nameWorkspace={nameWorkspace} showPageForView={SHOW_PAGE_FOR_VIEW} />
+  <EditorNavbar
+    uuid={uuid}
+    buildNumber={buildNumber}
+    nameDocument={nameDocument}
+    uuidWorkspace={uuidWorkspace}
+    nameWorkspace={nameWorkspace}
+    showPageForView={SHOW_PAGE_FOR_VIEW}
+  />
 
   <EditorDocumentLoader uuid={uuid} buildNumber={buildNumber} server:defer>
     <SEditor slot="fallback" />
@@ -36,6 +44,7 @@ const SHOW_PAGE_FOR_VIEW = false
 
   <CreateVersionModal uuidTemplate={uuid} mode="editor" />
   <DeleteDocumentModal uuid={uuid} buildNumber={buildNumber} nameDocument={nameDocument} />
+  <DocumentInfoModal uuid={uuid} buildNumber={buildNumber} nameDocument={nameDocument} uuidWorkspace={uuidWorkspace} nameWorkspace={nameWorkspace} />
   <UnsavedChangesModal />
   <DocumentSettingsModal />
   <HeaderFooterModal />

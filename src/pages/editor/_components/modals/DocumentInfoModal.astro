@@ -1,0 +1,97 @@
+---
+import Modal from '@/components/modal/Modal.astro'
+import Button from '@/components/ui/Button.astro'
+
+interface Props {
+  uuid: string
+  buildNumber: string
+  nameDocument: string
+  nameWorkspace?: string
+  uuidWorkspace?: string
+}
+
+const { uuid, buildNumber, nameDocument, nameWorkspace = '', uuidWorkspace = '' } = Astro.props
+
+const displayName = nameDocument?.trim() || 'No disponible'
+const displayBuild = buildNumber?.trim() || 'No disponible'
+const displayWorkspace = nameWorkspace?.trim() || 'No disponible'
+const displayWorkspaceId = uuidWorkspace?.trim() || 'No disponible'
+
+const schemaRows = [
+  { key: 'pageCount', label: 'Páginas' },
+  { key: 'paperSize', label: 'Tamaño de papel' },
+  { key: 'orientation', label: 'Orientación' },
+  { key: 'margin', label: 'Margen' },
+  { key: 'pdfmeVersion', label: 'Versión pdfme' },
+] as const
+---
+
+<Modal title="Información del documento" modalId="document-info" size="md">
+  <dl class="divide-y divide-border rounded-main border border-border text-sm">
+    <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(8rem,34%)_1fr] sm:gap-4">
+      <dt class="font-medium text-subheading">Nombre</dt>
+      <dd class="text-heading">{displayName}</dd>
+    </div>
+    <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(8rem,34%)_1fr] sm:gap-4">
+      <dt class="font-medium text-subheading">UUID del documento</dt>
+      <dd class="font-mono text-xs break-all text-heading" title={uuid}>{uuid}</dd>
+    </div>
+    <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(8rem,34%)_1fr] sm:gap-4">
+      <dt class="font-medium text-subheading">Versión</dt>
+      <dd class="font-mono text-xs text-heading">{displayBuild}</dd>
+    </div>
+    <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(8rem,34%)_1fr] sm:gap-4">
+      <dt class="font-medium text-subheading">Espacio de trabajo</dt>
+      <dd class="text-heading">{displayWorkspace}</dd>
+    </div>
+    <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(8rem,34%)_1fr] sm:gap-4">
+      <dt class="font-medium text-subheading">UUID del espacio</dt>
+      <dd class="font-mono text-xs break-all text-heading" title={uuidWorkspace || undefined}>{displayWorkspaceId}</dd>
+    </div>
+    {
+      schemaRows.map(({ key, label }) => (
+        <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[minmax(8rem,34%)_1fr] sm:gap-4">
+          <dt class="font-medium text-subheading">{label}</dt>
+          <dd class="text-heading" data-document-info={key}>
+            Cargando…
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <div class="mt-6 flex justify-end border-t border-border pt-4">
+    <Button type="button" size="sm" variant="outline" data-close-modal>Cerrar</Button>
+  </div>
+</Modal>
+
+<script>
+  import { getSchemaDerivedInfo, parseSchemaFilePayload } from '../../_scripts/documentInfoFromSchema'
+
+  const SCHEMA_FIELD_KEYS = ['pageCount', 'paperSize', 'orientation', 'margin', 'pdfmeVersion'] as const
+
+  function refreshDocumentInfoSchemaRows() {
+    const scriptEl = document.getElementById('schema-file-data')
+    const raw = scriptEl?.textContent ?? null
+    const schema = parseSchemaFilePayload(raw)
+    const info = getSchemaDerivedInfo(schema)
+
+    SCHEMA_FIELD_KEYS.forEach((key) => {
+      const cell = document.querySelector(`[data-document-info="${key}"]`)
+      if (cell) cell.textContent = info[key]
+    })
+  }
+
+  function bindDocumentInfoModal() {
+    const dialog = document.getElementById('document-info')
+    if (!(dialog instanceof HTMLDialogElement) || dialog.dataset.infoBound === 'true') return
+
+    dialog.dataset.infoBound = 'true'
+    dialog.addEventListener('toggle', () => {
+      if (dialog.open) refreshDocumentInfoSchemaRows()
+    })
+  }
+
+  bindDocumentInfoModal()
+  document.addEventListener('astro:page-load', bindDocumentInfoModal)
+</script>

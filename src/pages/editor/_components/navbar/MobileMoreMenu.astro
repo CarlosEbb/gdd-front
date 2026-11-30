@@ -30,6 +30,12 @@ const documentationHref = `/config/documentation/${uuid}?${documentationParams.t
           </button>
         </li>
         <li class="md:hidden">
+          <button type="button" class="flex w-full items-center gap-x-2 rounded-md px-2 py-1.5 text-sm text-heading hover:bg-muted" data-mobile-action="document-info">
+            <Icon name="Info" class="size-4" stroke-width={1.5} />
+            Información del documento
+          </button>
+        </li>
+        <li class="md:hidden">
           <button type="button" class="flex w-full items-center gap-x-2 rounded-md px-2 py-1.5 text-sm text-heading hover:bg-muted" data-mobile-action="generate-pdf">
             <Icon name="FileText" class="size-4" stroke-width={1.5} />
             Visualizar

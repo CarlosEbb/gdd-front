@@ -19,6 +19,11 @@ export function setupMobileActions(ctx: EditorContext, designer: Designer | unde
         case 'new-version':
           modalNewVersionDocument?.showModal()
           break
+        case 'document-info': {
+          const modal = document.getElementById('document-info') as HTMLDialogElement | null
+          modal?.showModal()
+          break
+        }
         case 'generate-pdf':
           if (designer) {
             try {
