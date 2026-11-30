@@ -5,8 +5,6 @@ import Icon from '@/components/ui/Icon.astro'
 import { Code } from 'astro:components'
 
 const baseUrl = import.meta.env.PUBLIC_PROJECT_URL
-
-const documentUrl = `${baseUrl}`
 const documentationUrl = `/clients/documentation`
 
 const authorizationHeaderExample = {
@@ -38,7 +36,7 @@ const authorizationHeaderJson = JSON.stringify(authorizationHeaderExample, null,
               <span class="text-pink-600">GET</span>
               <span class="text-heading">{baseUrl}<span class="text-primary">{documentationUrl}</span></span>
             </div>
-            <button type="button" class="copy-btn p-1 text-muted-foreground transition-colors hover:text-heading" title="Copiar URL" data-content={documentUrl}>
+            <button type="button" class="copy-btn p-1 text-muted-foreground transition-colors hover:text-heading" title="Copiar URL" data-content={`${baseUrl}${documentationUrl}`}>
               <Icon name="Copy" stroke-width={1.5} class="size-4" />
             </button>
           </div>
