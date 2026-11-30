@@ -20,30 +20,30 @@ const { showPageForView = false } = Astro.props
   class="shrink-0 text-red-500 hover:bg-red-50! hover:text-red-600!"
   icon="FileX"
 >
-  <span class="hidden xl:inline">Eliminar pagina</span>
+  <span class="hidden">Eliminar pagina</span>
 </Button>
 <div id="pagination-bar" class="hidden shrink-0 items-center">
-  <div class="mx-1 h-8 w-px shrink-0 bg-gray-200"></div>
+  <div class="mx-1 h-8 w-px shrink-0 bg-border"></div>
   <div class="inline-flex items-center gap-x-0.5">
     <button
       type="button"
       id="pagination-prev"
       aria-label="Página anterior"
       title="Página anterior"
-      class="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-40"
+      class="inline-flex h-9 w-9 items-center justify-center rounded-md text-subheading transition-colors hover:bg-muted hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
       disabled
     >
       <Icon name="ChevronLeft" class="size-4" stroke-width={2} />
     </button>
-    <div class="inline-flex h-9 items-center gap-x-1 px-1 font-semibold whitespace-nowrap text-gray-700">
+    <div class="inline-flex h-9 items-center gap-x-1 px-1 font-semibold whitespace-nowrap text-heading">
       <input
         type="number"
         id="pagination-page-input"
         min="1"
         aria-label="Ir a página"
-        class="h-6 w-12 rounded bg-gray-100 text-center font-semibold text-gray-800 tabular-nums [-moz-appearance:textfield] focus:bg-gray-100 focus:ring-1 focus:ring-gray-400 focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        class="h-6 w-12 rounded bg-muted text-center font-semibold text-heading tabular-nums [-moz-appearance:textfield] focus:bg-muted focus:ring-1 focus:ring-ring focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      <span class="text-gray-400">/</span>
+      <span class="text-subheading">/</span>
       <span id="pagination-total" class="tabular-nums">0</span>
     </div>
     <button
@@ -51,7 +51,7 @@ const { showPageForView = false } = Astro.props
       id="pagination-next"
       aria-label="Página siguiente"
       title="Página siguiente"
-      class="inline-flex h-9 w-9 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none disabled:pointer-events-none disabled:opacity-40"
+      class="inline-flex h-9 w-9 items-center justify-center rounded-md text-subheading transition-colors hover:bg-muted hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
       disabled
     >
       <Icon name="ChevronRight" class="size-4" stroke-width={2} />
@@ -76,8 +76,8 @@ const { showPageForView = false } = Astro.props
       )
     }
   </div>
-  <div class="mx-1 h-8 w-px shrink-0 bg-gray-200"></div>
+  <div class="mx-1 h-8 w-px shrink-0 bg-border"></div>
 </div>
 <Button type="button" size="sm" variant="transparent" id="pagination-create-page" title="Crear pagina" aria-label="Crear pagina" icon="FilePlus">
-  <span class="hidden xl:inline">Crear pagina</span>
+  <span class="hidden">Crear pagina</span>
 </Button>

@@ -19,7 +19,7 @@ const documents = data?.data ?? []
 
 const sizeClasses: Record<Size, string> = {
   xs: 'h-9 w-9 justify-center px-0 py-0',
-  sm: 'h-9 w-56 justify-between px-3 py-1',
+  sm: 'h-9 w-40 justify-between px-3 py-1',
   full: 'h-full w-full justify-between px-4 py-1',
 }
 ---
@@ -46,7 +46,7 @@ const sizeClasses: Record<Size, string> = {
 <Modal modalId="search-modal" title="Buscar documentos">
   <div class="flex h-96 flex-col" id="search-container">
     <div class="relative">
-      <div class="pointer-events-none absolute inset-y-0 inset-s-0 z-10 flex items-center ps-4 text-subheading">
+      <div class="inset-s-0 pointer-events-none absolute inset-y-0 z-10 flex items-center ps-4 text-subheading">
         <Icon name="Search" stroke-width={1.5} size={16} />
       </div>
       <input
@@ -92,7 +92,7 @@ const sizeClasses: Record<Size, string> = {
   </a>
 </template>
 
-<script type="application/json" id="search-documents-data" set:html={JSON.stringify(documents)}></script>
+<script type="application/json" id="search-documents-data" set:html={JSON.stringify(documents)} />
 
 <script>
   import { formatDate } from '@/scripts/utils'

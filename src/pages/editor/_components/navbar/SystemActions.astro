@@ -18,18 +18,9 @@ const documentationHref = `/config/documentation/${uuid}?${documentationParams.t
 ---
 
 <div class="hidden shrink-0 items-center gap-x-2 lg:flex">
-  <Button
-    type="button"
-    size="sm"
-    iconOnly
-    variant="transparent"
-    data-open-modal="delete-document"
-    title="Eliminar documento"
-    class="!hover:bg-red-50 !hover:text-red-600 text-red-500"
-    icon="Trash"
-  />
+  <Button type="button" size="sm" iconOnly variant="transparent" data-open-modal="delete-document" title="Eliminar documento" class="!hover:bg-red-50 !hover:text-red-600 text-red-500" icon="Trash" />
 
-  <div class="mx-1 hidden h-8 w-px shrink-0 bg-muted-foreground lg:block"></div>
+  <div class="mx-1 hidden h-8 w-px shrink-0 bg-border lg:block"></div>
 
   <Link href={documentationHref} id="documentationLink" size="sm" variant="transparent" title="Documentación" icon="FileInput">
     <span class="hidden xl:inline">Documentación</span>
