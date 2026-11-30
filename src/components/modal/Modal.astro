@@ -32,26 +32,11 @@ const { modalId, title, size = 'default' } = Astro.props
   </div>
 </dialog>
 
-<script>
-  document.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement
-
-    const closeButton = target.closest('[data-close-modal]')
-    if (closeButton) {
-      const modal = closeButton.closest('dialog')
-      if (modal) {
-        modal.close()
-      }
-      return
-    }
-
-    if (target instanceof HTMLDialogElement && target.classList.contains('modal-dialog')) {
-      target.close()
-    }
-  })
-</script>
-
 <style>
+  :global(body:has(dialog.modal-dialog[open])) {
+    overflow: hidden;
+  }
+
   dialog.modal-dialog {
     padding: 0;
     border-radius: 12px;
@@ -60,16 +45,14 @@ const { modalId, title, size = 'default' } = Astro.props
       0 2px 4px -2px rgb(0 0 0 / 0.1);
     max-width: 500px;
     width: 90vw;
-    margin: 0;
-    position: fixed;
-    top: 50%;
-    left: 50%;
+    margin: auto;
     max-height: 90vh;
+    max-height: 90dvh;
     overflow: hidden;
 
     /* Estado cerrado (fade-out) */
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.9);
+    transform: scale(0.95);
 
     transition:
       opacity 0.3s ease,
@@ -88,36 +71,36 @@ const { modalId, title, size = 'default' } = Astro.props
 
   dialog.modal-dialog[open] {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
 
   /* Estado inicial al abrirse (fade-in desde) */
   @starting-style {
     dialog.modal-dialog[open] {
       opacity: 0;
-      transform: translate(-50%, -50%) scale(0.9);
+      transform: scale(0.95);
     }
   }
 
   dialog.modal-dialog::backdrop {
-    background: rgb(0 0 0 / 0.4);
-    backdrop-filter: blur(4px);
-    opacity: 0;
+    background-color: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0px);
 
     transition:
-      opacity 0.3s ease,
+      background-color 0.3s ease,
       backdrop-filter 0.3s ease,
-      display 0.3s allow-discrete,
-      overlay 0.3s allow-discrete;
+      display 0.3s allow-discrete;
   }
 
   dialog.modal-dialog[open]::backdrop {
-    opacity: 1;
+    background-color: rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(4px);
   }
 
   @starting-style {
     dialog.modal-dialog[open]::backdrop {
-      opacity: 0;
+      background-color: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0px);
     }
   }
 
@@ -126,6 +109,7 @@ const { modalId, title, size = 'default' } = Astro.props
     display: flex;
     flex-direction: column;
     max-height: 90vh;
+    max-height: 90dvh;
     overflow: hidden;
   }
 
@@ -154,6 +138,7 @@ const { modalId, title, size = 'default' } = Astro.props
   .modal-body {
     padding: 1rem 1.5rem 1.5rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
     flex: 1 1 auto;
     min-height: 0;
   }

@@ -1,39 +1,57 @@
 let modalSystemInitialized = false
+let backdropPointerDownDialog: HTMLDialogElement | null = null
+
+function isClickOutsideDialog(dialog: HTMLDialogElement, clientX: number, clientY: number): boolean {
+  const rect = dialog.getBoundingClientRect()
+  return clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom
+}
 
 function initModalSystem() {
-  if (!modalSystemInitialized) {
-    modalSystemInitialized = true
+  if (modalSystemInitialized) return
+  modalSystemInitialized = true
 
-    // Delegación de eventos para abrir modales - funciona para cualquier botón con data-open-modal
-    document.addEventListener('click', (event) => {
-      const trigger = (event.target as HTMLElement).closest('[data-open-modal]') as HTMLElement | null
+  // Registrar si el clic comenzó sobre el backdrop para evitar cierres al arrastrar texto hacia afuera
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target
 
-      if (trigger) {
-        const modalId = trigger.dataset.openModal as string
-        const modal = document.getElementById(modalId) as HTMLDialogElement | null
+    if (target instanceof HTMLDialogElement && target.classList.contains('modal-dialog') && isClickOutsideDialog(target, event.clientX, event.clientY)) {
+      backdropPointerDownDialog = target
+      return
+    }
 
-        if (modal && modal.tagName === 'DIALOG') {
-          modal.showModal()
-        } else {
-          console.warn(`Modal con ID "${modalId}" no encontrado o no es un <dialog>`)
-        }
+    backdropPointerDownDialog = null
+  })
+
+  document.addEventListener('click', (event) => {
+    const target = event.target
+    if (!(target instanceof Element)) return
+
+    const closeButton = target.closest('[data-close-modal]')
+    if (closeButton) {
+      const modal = closeButton.closest('dialog')
+      modal?.close()
+      return
+    }
+
+    const trigger = target.closest<HTMLElement>('[data-open-modal]')
+    if (trigger) {
+      const modalId = trigger.dataset.openModal
+      const modal = modalId ? document.getElementById(modalId) : null
+
+      if (modal instanceof HTMLDialogElement) {
+        if (!modal.open) modal.showModal()
+      } else {
+        console.warn(`Modal con ID "${modalId}" no encontrado o no es un <dialog>`)
       }
-    })
+      return
+    }
 
-    // Delegación de eventos para cerrar modales al hacer click en el backdrop
-    document.addEventListener('click', (event) => {
-      const dialog = event.target as HTMLElement
+    if (target instanceof HTMLDialogElement && target.classList.contains('modal-dialog') && backdropPointerDownDialog === target && isClickOutsideDialog(target, event.clientX, event.clientY)) {
+      target.close()
+    }
 
-      if (dialog.tagName === 'DIALOG' && dialog.classList.contains('modal-dialog')) {
-        const rect = dialog.getBoundingClientRect()
-        const clickedInDialog = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom
-
-        if (!clickedInDialog) {
-          ;(dialog as HTMLDialogElement).close()
-        }
-      }
-    })
-  }
+    backdropPointerDownDialog = null
+  })
 }
 
 // Inicializar con View Transitions de Astro
