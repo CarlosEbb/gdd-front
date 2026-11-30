@@ -75,13 +75,21 @@ function createEditorContext(domContainer: HTMLElement): EditorContext {
     savedTemplateBeforeStatic: null,
   }
 
+  const syncSaveButtonState = () => {
+    const saveButton = document.getElementById('btn-save-document') as HTMLButtonElement | null
+    if (!saveButton || saveButton.getAttribute('data-loading') === 'true') return
+    saveButton.disabled = !state.isDirty
+  }
+
   const markDirty = () => {
     if (!state.isReady) return
     state.isDirty = true
+    syncSaveButtonState()
   }
 
   const clearDirty = () => {
     state.isDirty = false
+    syncSaveButtonState()
   }
 
   const withSyncing = (fn: () => void) => {

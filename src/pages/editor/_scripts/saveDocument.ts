@@ -54,6 +54,9 @@ export function setupSaveDocument(ctx: EditorContext, signal: AbortSignal) {
       toast.error('Ah ocurrido un error al guardar la plantilla. Por favor, intente nuevamente.')
     } finally {
       setButtonLoading(btnId, false)
+      if (saveDocumentButton) {
+        saveDocumentButton.disabled = !ctx.state.isDirty
+      }
     }
   }
 
@@ -63,8 +66,13 @@ export function setupSaveDocument(ctx: EditorContext, signal: AbortSignal) {
   }
 
   const handleSaveNewDocument = async () => {
+    if (!ctx.state.isDirty) return
     const uuidTemplate = saveDocumentButton.dataset.uuidTemplate as string
     await handleSave(uuidTemplate, '', '#btn-save-document')
+  }
+
+  if (saveDocumentButton) {
+    saveDocumentButton.disabled = !ctx.state.isDirty
   }
 
   document.addEventListener('create-version:submit', handleNewVersion, { signal })
