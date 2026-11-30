@@ -184,6 +184,25 @@ export interface ButtonLoadingOptions {
  * // Activar loading con texto personalizado
  * setButtonLoading('#submit-btn', true, { loadingText: 'Procesando...' })
  */
+function rememberButtonTitle(button: HTMLButtonElement) {
+  if (button.dataset.hadTitle !== undefined) return
+  button.dataset.titleBackup = button.getAttribute('title') ?? ''
+  button.dataset.hadTitle = button.hasAttribute('title') ? 'true' : 'false'
+}
+
+function restoreButtonTitle(button: HTMLButtonElement) {
+  if (button.dataset.hadTitle === undefined) return
+
+  if (button.dataset.hadTitle === 'true') {
+    button.setAttribute('title', button.dataset.titleBackup ?? '')
+  } else {
+    button.removeAttribute('title')
+  }
+
+  delete button.dataset.titleBackup
+  delete button.dataset.hadTitle
+}
+
 export function setButtonLoading(selector: string | HTMLButtonElement, loading: boolean, options?: ButtonLoadingOptions): void {
   let button: HTMLButtonElement | null
 
@@ -198,50 +217,35 @@ export function setButtonLoading(selector: string | HTMLButtonElement, loading: 
     return
   }
 
-  const spinner = button.querySelector('[data-button-spinner]') as HTMLElement
-  const content = button.querySelector('[data-button-content]') as HTMLElement
+  const spinner = button.querySelector<HTMLElement>('[data-button-spinner]')
+  const content = button.querySelector<HTMLElement>('[data-button-content]')
 
   if (!spinner || !content) {
     console.warn(`Button spinner or content not found in: ${selector}`)
     return
   }
 
-  // Si se proporciona loadingText, actualizar el atributo data
   if (options?.loadingText) {
     button.setAttribute('data-loading-text', options.loadingText)
   }
 
-  // Guardar contenido original si no existe
-  if (!button.hasAttribute('data-original-content')) {
-    button.setAttribute('data-original-content', content.innerHTML)
-  }
-
-  const originalContent = button.getAttribute('data-original-content') || ''
   const loadingText = button.dataset.loadingText
-  const showTextOnLoading = button.dataset.showTextOnLoading !== 'false'
 
   if (loading) {
-    // Activar estado de loading
+    rememberButtonTitle(button)
     button.setAttribute('data-loading', 'true')
     button.disabled = true
-    spinner.classList.remove('hidden')
-
-    if (loadingText) {
-      content.textContent = loadingText
-    } else if (!showTextOnLoading) {
-      content.classList.add('hidden')
-    }
-  } else {
-    // Desactivar estado de loading
-    button.removeAttribute('data-loading')
-    button.disabled = false
-    spinner.classList.add('hidden')
-
-    if (loadingText || !showTextOnLoading) {
-      content.innerHTML = originalContent
-      content.classList.remove('hidden')
-    }
+    spinner.classList.remove('invisible')
+    content.classList.add('invisible')
+    if (loadingText) button.title = loadingText
+    return
   }
+
+  button.removeAttribute('data-loading')
+  button.disabled = false
+  spinner.classList.add('invisible')
+  content.classList.remove('invisible')
+  restoreButtonTitle(button)
 }
 
 export const getTokenAndEmailForUrl = () => {

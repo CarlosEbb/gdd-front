@@ -17,7 +17,7 @@ export interface Props extends HTMLAttributes<'button'> {
 const { variant = 'default', size = 'default', class: className, rounded = 'default', loadingText, showTextOnLoading = true, icon, iconPosition = 'left', iconOnly = false, ...props } = Astro.props
 
 const baseClasses =
-  'inline-flex items-center font-normal cursor-pointer justify-center whitespace-nowrap rounded-main ring-offset-white transition-colors focus:outline-none focus:ring-1 focus-visible:ring-slate-950 focus:ring-offset-1 disabled:bg-muted disabled:border-border disabled:text-subheading disabled:cursor-not-allowed'
+  'relative inline-flex items-center font-normal cursor-pointer justify-center whitespace-nowrap rounded-main ring-offset-white transition-colors focus:outline-none focus:ring-1 focus-visible:ring-slate-950 focus:ring-offset-1 disabled:bg-muted disabled:border-border disabled:text-subheading disabled:cursor-not-allowed'
 
 const variantClasses = {
   default: 'border border-primary bg-primary text-white hover:bg-primary/80',
@@ -62,8 +62,8 @@ const roundedClasses = {
   data-show-text-on-loading={showTextOnLoading}
   {...props}
 >
-  <span data-button-spinner class="mr-2 hidden animate-spin" aria-hidden="true">
-    <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+  <span data-button-spinner class="pointer-events-none invisible absolute inset-0 flex items-center justify-center" aria-hidden="true">
+    <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
     </svg>
@@ -88,6 +88,8 @@ const roundedClasses = {
 </button>
 
 <script>
+  import { setButtonLoading } from '@/scripts/utils'
+
   function initButtonLoadingSystem() {
     // Seleccionar todos los botones que tengan los elementos internos de spinner y content
     const buttons = document.querySelectorAll('button[data-button-spinner], button:has([data-button-spinner])') as NodeListOf<HTMLButtonElement>
@@ -120,47 +122,12 @@ const roundedClasses = {
         button.dataset.variant = variant
       })
 
-      const originalContent = content.innerHTML
-
       button.addEventListener('button:start-loading', () => {
-        const loadingText = button.dataset.loadingText
-        const showTextOnLoading = button.dataset.showTextOnLoading !== 'false'
-        const iconElement = button.querySelector('[data-button-icon]') as HTMLElement
-
-        button.setAttribute('data-loading', 'true')
-        button.disabled = true
-
-        spinner.classList.remove('hidden')
-
-        if (iconElement) {
-          iconElement.classList.add('hidden')
-        }
-
-        if (loadingText) {
-          content.textContent = loadingText
-        } else if (!showTextOnLoading) {
-          content.classList.add('hidden')
-        }
+        setButtonLoading(button, true)
       })
 
       button.addEventListener('button:stop-loading', () => {
-        const loadingText = button.dataset.loadingText
-        const showTextOnLoading = button.dataset.showTextOnLoading !== 'false'
-        const iconElement = button.querySelector('[data-button-icon]') as HTMLElement
-
-        button.removeAttribute('data-loading')
-        button.disabled = false
-
-        spinner.classList.add('hidden')
-
-        if (iconElement) {
-          iconElement.classList.remove('hidden')
-        }
-
-        if (loadingText || !showTextOnLoading) {
-          content.innerHTML = originalContent
-          content.classList.remove('hidden')
-        }
+        setButtonLoading(button, false)
       })
     })
   }
