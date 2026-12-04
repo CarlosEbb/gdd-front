@@ -276,13 +276,17 @@ export function setupPagination(ctx: EditorContext) {
       if (overflow && state.designer) {
         const overflowPatchedTemplate = overflow.template as any
         const overflowTemplate = { ...updatedTemplate, ...overflowPatchedTemplate, schemas: overflowPatchedTemplate.schemas }
-        deferTemplateUpdate(overflowTemplate)
+        deferTemplateUpdate(overflowTemplate, () => {
+          ctx.notifyAutoReflow?.()
+        })
         return
       }
 
       if (pagesChanged) {
         updatePaginationUI()
       }
+
+      ctx.notifyAutoReflow?.()
     })
   }
 

@@ -11,6 +11,7 @@ import type { EditorContext, EditorState, OutputTemplateResult } from './types'
 import { setupPagination } from './pagination'
 import { setupDocumentSettings } from './documentSettings'
 import { setupHeaderFooter, toggleStaticSchemaMode } from './headerFooter'
+import { setupAutoReflow } from './autoReflow'
 import { setupSaveDocument } from './saveDocument'
 import { setupGeneratePdf } from './generatePdf'
 import { setupMobileActions } from './mobileActions'
@@ -243,6 +244,7 @@ async function initializeEditor(ctx: EditorContext, schemaFile: any, signal: Abo
   setupMobileActions(ctx, ctx.state.designer, plugins, fonts)
   setupDocumentSettings(ctx)
   setupHeaderFooter(ctx)
+  setupAutoReflow(ctx, fonts, signal)
   requestAnimationFrame(() => {
     ctx.clearDirty()
     ctx.state.isReady = true

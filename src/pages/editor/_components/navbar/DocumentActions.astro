@@ -12,6 +12,7 @@ import PermissionGuard from '@/components/ui/PermissionGuard.astro'
   </Button>
   <Button type="button" size="sm" iconOnly variant="transparent" id="btn-document-settings" data-open-modal="document-settings" title="Configuración del documento" class="shrink-0" icon="Settings" />
   <Button type="button" size="sm" iconOnly variant="transparent" id="btn-toggle-static-schema" title="Editar encabezado y pie de página" class="shrink-0" icon="GalleryVertical" />
+  <Button type="button" size="sm" iconOnly variant="primaryOutline" id="btn-toggle-auto-reflow" title="Auto-flujo vertical activado (clic para pausar)" class="shrink-0" icon="ArrowDownWideNarrow" aria-pressed="true" />
   <PermissionGuard permission="admin.full">
     <Button type="button" size="sm" iconOnly variant="transparent" data-open-modal="schema-io" title="Importar y exportar schema" class="shrink-0" icon="Braces" />
   </PermissionGuard>

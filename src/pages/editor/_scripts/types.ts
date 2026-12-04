@@ -25,6 +25,7 @@ export type EditorState = {
   updatePaginationUI: () => void
   isEditingStaticSchema?: boolean
   savedTemplateBeforeStatic?: any
+  isAutoReflowEnabled?: boolean
 }
 
 export type EditorContext = {
@@ -37,4 +38,6 @@ export type EditorContext = {
   markDirty: () => void
   clearDirty: () => void
   toggleStaticSchemaMode?: () => void
+  toggleAutoReflowMode?: () => void
+  notifyAutoReflow?: () => void
 }

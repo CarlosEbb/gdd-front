@@ -54,6 +54,10 @@ export function setupMobileActions(ctx: EditorContext, designer: Designer | unde
           ctx.toggleStaticSchemaMode?.()
           break
         }
+        case 'toggle-auto-reflow': {
+          ctx.toggleAutoReflowMode?.()
+          break
+        }
         case 'header-footer': {
           const modal = document.getElementById('header-footer') as HTMLDialogElement | null
           modal?.showModal()

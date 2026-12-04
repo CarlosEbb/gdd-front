@@ -1,6 +1,7 @@
 import { generate } from '@pdfme/generator'
 import { PDFDocument } from 'pdf-lib'
 import { API_URL } from 'astro:env/client'
+import { reflowTemplateForPdf } from './reflow'
 
 // Función para descargar el archivo JSON
 export function downloadJsonFile(json, title) {
@@ -186,19 +187,31 @@ export async function handleGeneratePdf(designer, jsonContent, plugins, fonts) {
       height = updatedTemplate.basePdf.height
     }
 
-    // En entorno sandbox: agrega la marca de agua al template e inyecta el
-    // valor correspondiente en los inputs (todo centralizado en agregarImageSandbox).
-    if (import.meta.env.PUBLIC_IS_SANDBOX === 'true') {
-      updatedTemplate = agregarImageSandbox(updatedTemplate, { jsonContent, width, height })
-    }
+    const baseInputObj = Array.isArray(jsonContent) ? jsonContent[0] || {} : jsonContent || {}
 
-    const inputs = jsonContent
+    // Reflujo vertical antes de generar y antes de agregar la marca de agua sandbox
+    const { template: reflowedTemplate, input: reflowedInput } = await reflowTemplateForPdf(
+      updatedTemplate,
+      baseInputObj,
+      fonts
+    )
+
+    let finalTemplate = reflowedTemplate
+    const finalInput = { ...reflowedInput }
+
+    // En entorno sandbox: agrega la marca de agua "TEST DOCUMENT" al final para mantenerla fija sobre el contenido
+    if (import.meta.env.PUBLIC_IS_SANDBOX === 'true') {
+      finalTemplate = agregarImageSandbox(reflowedTemplate, { jsonContent, width, height })
+      finalTemplate.schemas.forEach((_, idx) => {
+        finalInput[`TestTestLock${idx + 1}`] = '{}'
+      })
+    }
 
     // Genera el PDF
     const pdf = await generate({
-      template: updatedTemplate,
+      template: finalTemplate,
       plugins,
-      inputs,
+      inputs: [finalInput],
       options: {
         lang: 'es',
         font: fonts,
